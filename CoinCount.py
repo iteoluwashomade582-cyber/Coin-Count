@@ -15,26 +15,54 @@ coin = {
 
 }
 
-f = open("CoinCount.txt", "w")
-f.close()
 
 
 records = {
-        # name: [bags checked, accuracy, value]
+        # name: [bags checked, bagschecked correctly, accuracy, value]
     }
 
-
+name = ""
 
 f = open("CoinCount.txt", "r")
 lines = f.readlines()
 f.close()
 print(lines)
 
+try:
+    with open("CoinCount.txt", "r") as f:
+        lines = f.readlines()
+
+    for line in lines:
+
+        if "[" not in line or "]" not in line:
+            print(f"Skipping invalid line: {line.strip()}")
+            continue
+
+        name, data = line.strip().split("[", 1)
+
+        name = name.strip()
+        data = data.replace("]", "").split(",")
+
+        if len(data) != 3:
+            print(f"Skipping invalid record: {line.strip()}")
+            continue
+
+        bagschecked = int(data[0].strip())
+        bagscheckedcorrect = int(data[1].strip())
+        percentage = float(data[2].strip())
+
+        records[name] = [
+            bagschecked,
+            bagscheckedcorrect,
+            percentage
+        ]
+
+except FileNotFoundError:
+    pass
+
 print(records)
 
 accuracy = 0
-bagschecked = 0
-bagscheckedcorrect = 0
 
 percentage = 0
 
@@ -50,6 +78,12 @@ while finished == False:
     if option == "2":
         name = input("Enter your name: ").title()
         coin_type = input("Enter the type of coin you are using: ")
+        if name in records:
+            bagschecked = records[name][0]
+            bagscheckedcorrect = records[name][1]
+        else:
+            bagschecked = 0
+            bagscheckedcorrect = 0
 
     while coin_type not in accepted:
         print("Invalid coin, please try again")
@@ -83,22 +117,25 @@ while finished == False:
         else:
             bagschecked = 1
             bagscheckedcorrect = 1
-    if bagschecked > 0 and bagscheckedcorrect > 0:
-        percentage = (bagscheckedcorrect / bagschecked) * 100
+    
+    percentage = (bagscheckedcorrect / bagschecked) * 100
 
     
     if name in records:
-        records[name] = [bagschecked, percentage / bagscheckedcorrect] 
+        records[name] = [bagschecked, bagscheckedcorrect, percentage ] 
     else:
-        records[name] = [bagschecked, percentage]
+        if percentage == 0:
+            records[name] = [bagschecked, bagscheckedcorrect , 0]
+        else:
+            records[name] = [bagschecked, bagscheckedcorrect,  percentage]
     
     
-
-
-    f = open("CoinCount.txt", "r")
-    for line in lines:
-        part = line.strip("\n").split(",")
-        records[part[0]] = [part[1].strip(), part[2].strip()]
+    if name in open("CoinCount.txt", "r"):
+        f = open("CoinCount.txt", "r")
+        for line in lines:
+            part = line.strip("\n").split(",")
+            records[part[0]] = [part[1].strip(), part[2].strip()]
+        
     
     
     if name in open("CoinCount.txt", "r"):
