@@ -43,18 +43,20 @@ try:
         name = name.strip()
         data = data.replace("]", "").split(",")
 
-        if len(data) != 3:
+        if len(data) != 4:
             print(f"Skipping invalid record: {line.strip()}")
             continue
 
         bagschecked = int(data[0].strip())
         bagscheckedcorrect = int(data[1].strip())
         percentage = float(data[2].strip())
+        bagvalue = float(data[3].strip())
 
         records[name] = [
             bagschecked,
             bagscheckedcorrect,
-            percentage
+            percentage,
+            bagvalue
         ]
 
 except FileNotFoundError:
@@ -66,6 +68,8 @@ accuracy = 0
 
 percentage = 0
 
+bagvalue = 0
+
 finished = False
 
 print(f"Valid coins are {accepted}. 200 = £2 and 100 = £1")
@@ -74,82 +78,99 @@ option = input("Do you want to look at the number of bags checked and their valu
 
 while finished == False:
     name = ""
+    coin_type = ""
 
-    if option == "2":
+    if option == "1": # shows the contents of the text file
+        print("The past data of the bags and the people who checked them are...")
+        print(f"name: [bags checked, bags checked correctly, accuracy, value]")
+        print(f"{records}")
+
+
+
+    if option == "2": #adds more information to the text file.
         name = input("Enter your name: ").title()
         coin_type = input("Enter the type of coin you are using: ")
         if name in records:
             bagschecked = records[name][0]
             bagscheckedcorrect = records[name][1]
+            bagvalue = records[name][3]
         else:
             bagschecked = 0
             bagscheckedcorrect = 0
+            bagvalue = 0 
 
-    while coin_type not in accepted:
-        print("Invalid coin, please try again")
-        coin_type = input("Enter the type of coin you are using: ")
+        while coin_type not in accepted:
+            print("Invalid coin, please try again")
+            coin_type = input("Enter the type of coin you are using: ")
 
-    weight = int(input("Enter weight of the bag: "))
+        weight = int(input("Enter weight of the bag: "))
 
-    # Validating the weight
-    if weight != coin[coin_type][2]:
-        if weight > coin[coin_type][2]:
-            remaining = weight - coin[coin_type][2]
-            coin_num = remaining // coin[coin_type][3]
-            print(f"You need to remove {coin_num} more coins")
+        # Validating the weight
+        if weight != coin[coin_type][2]:
+            if weight > coin[coin_type][2]:
+                remaining = weight - coin[coin_type][2]
+                coin_num = remaining // coin[coin_type][3]
+                print(f"You need to remove {coin_num} more coins")
+                if name in records:
+                    bagschecked += 1
+                    bagvalue += coin[coin_type][1]
+
+                else:
+                    bagschecked = 1
+                    bagvalue = coin[coin_type][1]
+            elif coin[coin_type][2] > weight:    
+                remaining = coin[coin_type][2] - weight
+                coin_num = remaining // coin[coin_type][3]
+                print(f"You need to add {coin_num} more coins")
+                if name in records:
+                    bagschecked += 1
+                    bagvalue += coin[coin_type][1]
+                else:
+                    bagschecked = 1
+                    bagvalue = coin[coin_type][1]
+        else:
+            print("Correct weight of the bag.")
             if name in records:
                 bagschecked += 1
+                bagscheckedcorrect += 1
+                bagvalue += coin[coin_type][1]
             else:
                 bagschecked = 1
-        elif coin[coin_type][2] > weight:    
-            remaining = coin[coin_type][2] - weight
-            coin_num = remaining // coin[coin_type][3]
-            print(f"You need to add {coin_num} more coins")
-            if name in records:
-                bagschecked += 1
-            else:
-                bagschecked = 1
-    else:
-        print("Correct weight of the bag.")
-        if name in records:
-            bagschecked += 1
-            bagscheckedcorrect += 1
-        else:
-            bagschecked = 1
-            bagscheckedcorrect = 1
+                bagscheckedcorrect = 1
+                bagvalue = coin[coin_type][1]
     
-    percentage = (bagscheckedcorrect / bagschecked) * 100
+        percentage = (bagscheckedcorrect / bagschecked) * 100
 
-    
-    if name in records:
-        records[name] = [bagschecked, bagscheckedcorrect, percentage ] 
-    else:
-        if percentage == 0:
-            records[name] = [bagschecked, bagscheckedcorrect , 0]
-        else:
-            records[name] = [bagschecked, bagscheckedcorrect,  percentage]
-    
-    
-    if name in open("CoinCount.txt", "r"):
-        f = open("CoinCount.txt", "r")
-        for line in lines:
-            part = line.strip("\n").split(",")
-            records[part[0]] = [part[1].strip(), part[2].strip()]
         
-    
-    
-    if name in open("CoinCount.txt", "r"):
-        f = open("CoinCount.txt", "a")
-        for record in records:
-            f.write(f"{name} {str(records[record])}\n")
-        f.close()
-    else:
-        f = open("CoinCount.txt", "w")
-        for record in records:
-            f.write(f"{record} {str(records[record])}\n")
-        f.close()
+        if name in records:
+            records[name] = [bagschecked, bagscheckedcorrect, percentage, bagvalue] 
+        else:
+            if percentage == 0:
+                records[name] = [bagschecked, bagscheckedcorrect , 0, bagvalue]
+            else:
+                records[name] = [bagschecked, bagscheckedcorrect,  percentage, bagvalue]
+        
+        
+        if name in open("CoinCount.txt", "r"):
+            f = open("CoinCount.txt", "r")
+            for line in lines:
+                part = line.strip("\n").split(",")
+                records[part[0]] = [part[1].strip(), part[2].strip(), part[3].strip()]
+            
+        
+        
+        if name in open("CoinCount.txt", "r"):
+            f = open("CoinCount.txt", "a")
+            for record in records:
+                f.write(f"{name} {str(records[record])}\n")
+            f.close()
+        else:
+            f = open("CoinCount.txt", "w")
+            for record in records:
+                f.write(f"{record} {str(records[record])}\n")
+            f.close()
 
-    print(records)
+
 
     done = input("Are you finished?: ")
     if done == "yes" or done == "Yes":
