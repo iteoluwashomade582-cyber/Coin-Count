@@ -26,43 +26,32 @@ name = ""
 f = open("CoinCount.txt", "r")
 lines = f.readlines()
 f.close()
-print(lines)
 
-try:
-    with open("CoinCount.txt", "r") as f:
-        lines = f.readlines()
 
-    for line in lines:
 
-        if "[" not in line or "]" not in line:
-            print(f"Skipping invalid line: {line.strip()}")
-            continue
+with open("CoinCount.txt", "r") as f:
+    lines = f.readlines()
 
-        name, data = line.strip().split("[", 1)
+for line in lines:
 
-        name = name.strip()
-        data = data.replace("]", "").split(",")
+    name, data = line.strip().split("[", 1)
+    name = name.strip()
+    data = data.replace("]", "").split(",")
 
-        if len(data) != 4:
-            print(f"Skipping invalid record: {line.strip()}")
-            continue
+    bagschecked = int(data[0].strip())
+    bagscheckedcorrect = int(data[1].strip())
+    percentage = float(data[2].strip())
+    bagvalue = float(data[3].strip())
 
-        bagschecked = int(data[0].strip())
-        bagscheckedcorrect = int(data[1].strip())
-        percentage = float(data[2].strip())
-        bagvalue = float(data[3].strip())
-
-        records[name] = [
+    records[name] = [
             bagschecked,
             bagscheckedcorrect,
             percentage,
             bagvalue
         ]
 
-except FileNotFoundError:
-    pass
 
-print(records)
+
 
 accuracy = 0
 
