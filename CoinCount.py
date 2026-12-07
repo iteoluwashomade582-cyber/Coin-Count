@@ -166,16 +166,6 @@ while finished == False:
         finished = True
 
 
-'''
-f = open("CoinCount.txt", "w")
-  f = open("CoinCount.txt", "w")
-    if name in f.readlines():
-        f.write(name, count + 1 )
-    else:
-        f.write(name, count)
-'''
-
-
 
 
 
