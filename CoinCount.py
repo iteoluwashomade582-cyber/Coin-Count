@@ -37,7 +37,7 @@ for line in lines:
     name, data = line.strip().split("[", 1)
 
     name = name.strip()
-    
+
     data = data.replace("]", "").split(",")
 
     bagschecked = int(data[0].strip())
@@ -80,6 +80,9 @@ while finished == False:
 
     if option == "2": #adds more information to the text file.
         name = input("Enter your name: ").title()
+        while name == "":
+            print("No name was entered. Please try again.")
+            name = input("Enter your name: ").title()
         coin_type = input("Enter the type of coin you are using: ")
         if name in records:
             bagschecked = records[name][0]
@@ -166,6 +169,8 @@ while finished == False:
     done = input("Are you finished?: ")
     if done == "yes" or done == "Yes":
         finished = True
+    else:
+        option = input("Do you want to look at the number of bags checked and their values or count coins(for number of bags put 1 and to use the coin count feature put 2): " )
 
 
 
