@@ -35,7 +35,9 @@ with open("CoinCount.txt", "r") as f:
 for line in lines:
 
     name, data = line.strip().split("[", 1)
+
     name = name.strip()
+    
     data = data.replace("]", "").split(",")
 
     bagschecked = int(data[0].strip())
